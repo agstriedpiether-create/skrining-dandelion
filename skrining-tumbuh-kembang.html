@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skrining Tumbuh Kembang — Sekolah Rumah Dandelion</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --orange: #E8A020;
+      --orange-light: #FDF3E0;
+      --purple: #4A4580;
+      --purple-light: #EEEDF8;
+      --green: #2E7D5E;
+      --green-light: #E8F5EF;
+      --amber: #B86E0A;
+      --amber-light: #FEF3E2;
+      --red: #B91C1C;
+      --red-light: #FEE2E2;
+      --gray-50: #F9F8F6;
+      --gray-100: #F0EEE9;
+      --gray-200: #E2DED6;
+      --gray-400: #9C9890;
+      --gray-600: #6B6760;
+      --gray-800: #2C2B28;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo-mark { display: flex; flex-direction: column; line-height: 1; }
+    .logo-rumah { font-size: 9px; font-weight: 600; color: var(--purple); letter-spacing: 0.1em; text-transform: uppercase; }
+    .logo-dandelion { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--orange); letter-spacing: -0.01em; }
+    .logo-sekolah { font-size: 8px; font-weight: 600; color: var(--purple); letter-spacing: 0.14em; text-transform: uppercase; border-top: 1.5px solid var(--purple); padding-top: 2px; margin-top: 2px; }
+    .topbar-title { font-size: 13px; color: var(--gray-600); border-left: 1px solid var(--gray-200); padding-left: 1rem; margin-left: 0.25rem; }
+    .topbar-title strong { color: var(--gray-800); font-weight: 500; display: block; font-size: 14px; }
+
+    /* ── Progress bar ── */
+    .progress-track {
+      height: 3px;
+      background: var(--gray-200);
+      position: sticky;
+      top: 60px;
+      z-index: 99;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--orange), var(--purple));
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* ── Layout ── */
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* ── Steps ── */
+    .step { display: none; }
+    .step.active { display: block; animation: fadeUp 0.25s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Page headers ── */
+    .page-header { margin-bottom: 1.75rem; }
+    .page-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--purple);
+      background: var(--purple-light); padding: 4px 10px;
+      border-radius: 20px; margin-bottom: 0.75rem;
+    }
+    .page-title { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--gray-800); line-height: 1.25; margin-bottom: 0.4rem; }
+    .page-sub { font-size: 14px; color: var(--gray-600); }
+
+    /* ── Cards ── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.375rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--gray-400);
+      margin-bottom: 1.125rem;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .card-title::before {
+      content: ''; display: block; width: 3px; height: 12px;
+      background: var(--orange); border-radius: 2px;
+    }
+
+    /* ── Form fields ── */
+    .field { margin-bottom: 1rem; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      font-size: 13px; font-weight: 500; color: var(--gray-600);
+      display: block; margin-bottom: 5px;
+    }
+    .field-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 5px; }
+    .field-hint { font-size: 11px; color: var(--gray-400); font-style: italic; }
+
+    input[type=text], input[type=date], select, textarea {
+      width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 9px 13px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      background: var(--gray-50);
+      color: var(--gray-800);
+      transition: border-color 0.15s, background 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input[type=text]:focus, input[type=date]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--purple);
+      background: #fff;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239C9890' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+    textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
+
+    .age-display {
+      background: var(--gray-100);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 15px;
+      color: var(--gray-400);
+      min-height: 42px;
+      display: flex; align-items: center;
+    }
+    .age-display.filled { color: var(--gray-800); font-weight: 500; background: #fff; border-color: var(--green); }
+    .age-display.error { color: var(--red); border-color: var(--red); background: var(--red-light); }
+
+    /* ── Buttons ── */
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1.5rem; }
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 500;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--gray-200);
+      background: #fff;
+      color: var(--gray-800);
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: var(--gray-100); border-color: var(--gray-400); }
+    .btn-primary {
+      background: var(--purple); color: #fff;
+      border-color: var(--purple);
+    }
+    .btn-primary:hover { background: #3a3566; border-color: #3a3566; }
+    .btn-orange { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .btn-orange:hover { background: #cc8c18; border-color: #cc8c18; }
+
+    /* ── Domain header ── */
+    .domain-header {
+      display: flex; align-items: center; gap: 12px;
+      background: #fff; border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg); padding: 1.125rem 1.375rem;
+      margin-bottom: 1rem; box-shadow: var(--shadow-sm);
+    }
+    .domain-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .domain-icon.ps  { background: var(--orange-light); }
+    .domain-icon.mh  { background: var(--purple-light); }
+    .domain-icon.bl  { background: var(--green-light); }
+    .domain-icon.mk  { background: var(--amber-light); }
+    .domain-name { font-weight: 600; font-size: 16px; color: var(--gray-800); }
+    .domain-sub  { font-size: 13px; color: var(--gray-400); }
+
+    /* ── Questions ── */
+    .question-item {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 0.625rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s;
+    }
+    .question-item.answered { border-color: var(--gray-200); }
+    .q-num { font-size: 11px; font-weight: 600; color: var(--gray-400); letter-spacing: 0.06em; margin-bottom: 5px; }
+    .q-text { font-size: 15px; color: var(--gray-800); line-height: 1.5; margin-bottom: 10px; }
+    .radio-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .radio-opt {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 13px; font-weight: 500; color: var(--gray-600);
+      background: var(--gray-100); border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm); padding: 6px 12px;
+      cursor: pointer; transition: all 0.12s; user-select: none;
+    }
+    .radio-opt:hover { border-color: var(--purple); color: var(--purple); background: var(--purple-light); }
+    .radio-opt input { display: none; }
+    .radio-opt.selected-Y { background: var(--green-light); border-color: var(--green); color: var(--green); }
+    .radio-opt.selected-N { background: var(--red-light); border-color: var(--red); color: var(--red); }
+    .radio-opt.selected-T { background: var(--amber-light); border-color: var(--amber); color: var(--amber); }
+
+    /* ── Results ── */
+    .result-hero {
+      background: #fff; border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xl); padding: 1.625rem;
+      margin-bottom: 1rem; box-shadow: var(--shadow-md);
+    }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 14px; border-radius: 20px;
+      font-size: 13px; font-weight: 600;
+      margin-bottom: 0.875rem;
+    }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .status-normal  { background: var(--green-light);  color: var(--green); }
+    .status-suspect { background: var(--amber-light); color: var(--amber); }
+    .status-delay   { background: var(--red-light);   color: var(--red); }
+    .badge-dot-normal  { background: var(--green); }
+    .badge-dot-suspect { background: var(--amber); }
+    .badge-dot-delay   { background: var(--red); }
+
+    .result-name { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--gray-800); margin-bottom: 10px; }
+    .meta-grid { display: flex; flex-wrap: wrap; gap: 6px 1.25rem; }
+    .meta-item { font-size: 13px; color: var(--gray-400); }
+    .meta-item strong { color: var(--gray-800); font-weight: 500; }
+    .result-desc { font-size: 14px; color: var(--gray-600); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gray-100); }
+
+    .rujukan-box {
+      background: var(--red-light); border: 1px solid #FCA5A5;
+      border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem;
+    }
+    .rujukan-title { font-size: 14px; font-weight: 600; color: var(--red); margin-bottom: 6px; }
+    .rujukan-body  { font-size: 13.5px; color: #991B1B; line-height: 1.6; }
+    .rujukan-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .rujukan-chip  { background: #FEE2E2; color: var(--red); font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 20px; border: 1px solid #FCA5A5; }
+
+    .domain-score-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 0; border-bottom: 1px solid var(--gray-100);
+      font-size: 14px;
+    }
+    .domain-score-row:last-child { border-bottom: none; }
+    .domain-score-label { color: var(--gray-800); display: flex; align-items: center; gap: 8px; }
+    .score-tag { font-size: 11px; font-weight: 500; color: var(--red); background: var(--red-light); padding: 2px 8px; border-radius: 10px; }
+    .score-val { font-weight: 600; }
+    .score-ok   { color: var(--green); }
+    .score-warn { color: var(--amber); }
+    .score-bad  { color: var(--red); }
+
+    .stim-block { margin-bottom: 1.25rem; }
+    .stim-block:last-child { margin-bottom: 0; }
+    .stim-domain { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 8px; }
+    .stim-item {
+      border-left: 3px solid var(--orange);
+      padding: 8px 0 8px 14px;
+      margin-bottom: 6px;
+      font-size: 14px; color: var(--gray-700, #3d3c38); line-height: 1.55;
+    }
+
+    .catatan-box {
+      background: var(--gray-50); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); padding: 1rem 1.25rem;
+    }
+    .catatan-label { font-size: 12px; font-weight: 600; color: var(--gray-400); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+    .catatan-val { font-size: 14px; color: var(--gray-800); white-space: pre-wrap; line-height: 1.6; }
+
+    /* ── Mobile ── */
+    @media (max-width: 480px) {
+      .page { padding: 1.5rem 1rem 3rem; }
+      .page-title { font-size: 24px; }
+      .topbar-title { display: none; }
+      .radio-group { flex-direction: column; }
+      .radio-opt { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Top bar -->
+<header class="topbar">
+  <div class="logo-mark">
+    <span class="logo-rumah">Rumah</span>
+    <span class="logo-dandelion">Dandelion</span>
+    <span class="logo-sekolah">Sekolah</span>
+  </div>
+  <div class="topbar-title">
+    <strong>Skrining Tumbuh Kembang</strong>
+    Denver Developmental Screening Test
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+<main class="page">
+
+  <!-- ── Step 1: Data ── -->
+  <div class="step active" id="step-1">
+    <div class="page-header">
+      <div class="page-eyebrow">DDST · 6–24 Bulan</div>
+      <h1 class="page-title">Data Anak & Tester</h1>
+      <p class="page-sub">Isi informasi berikut sebelum memulai skrining</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data Anak</div>
+      <div class="field">
+        <label>Nama anak</label>
+        <input type="text" id="nama-anak" placeholder="Contoh: Budi Santoso" />
+      </div>
+      <div class="field">
+        <label>Tanggal lahir</label>
+        <input type="date" id="tgl-lahir" onchange="hitungUsia()" />
+      </div>
+      <div class="field">
+        <label>Jenis kelamin</label>
+        <select id="jenis-kelamin">
+          <option value="">— Pilih —</option>
+          <option value="L">Laki-laki</option>
+          <option value="P">Perempuan</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Tanggal skrining</label>
+        <input type="date" id="tgl-skrining" onchange="hitungUsia()" />
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label style="margin-bottom:0;">Usia saat skrining</label>
+          <span class="field-hint">dihitung otomatis</span>
+        </div>
+        <div class="age-display" id="age-display">Isi tanggal lahir dan tanggal skrining</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data Tester</div>
+      <div class="field">
+        <label>Nama tester</label>
+        <input type="text" id="nama-tester" placeholder="Nama tester" />
+      </div>
+      <div class="field">
+        <label>Sekolah Rumah Dandelion</label>
+        <input type="text" id="nama-lokasi" placeholder="Cabang / lokasi" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goToScreening()">Mulai skrining &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ── Step 2: Pertanyaan ── -->
+  <div class="step" id="step-2">
+    <div class="domain-header" id="domain-header">
+      <div class="domain-icon" id="domain-icon"></div>
+      <div>
+        <div class="domain-name" id="domain-name"></div>
+        <div class="domain-sub" id="domain-sub"></div>
+      </div>
+    </div>
+    <div id="questions-container"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="goBack()">&#8592; Kembali</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextDomain()">Domain berikutnya &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ── Step 2b: Catatan ── -->
+  <div class="step" id="step-2b">
+    <div class="page-header">
+      <div class="page-eyebrow">Langkah Terakhir</div>
+      <h1 class="page-title">Catatan Tester</h1>
+      <p class="page-sub">Opsional — catat kondisi dan observasi anak saat skrining berlangsung</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Observasi</div>
+      <div class="field">
+        <label>Kondisi anak saat skrining</label>
+        <select id="kondisi-anak">
+          <option value="kooperatif">Kooperatif dan responsif</option>
+          <option value="rewel">Sedikit rewel / kurang kooperatif</option>
+          <option value="sakit">Sedang tidak sehat / demam</option>
+          <option value="mengantuk">Mengantuk / kelelahan</option>
+          <option value="lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Catatan observasi bebas</label>
+        <textarea id="catatan-bebas" placeholder="Contoh: Anak tampak pemalu di awal sesi namun mulai terbuka setelah 10 menit. Ibu menyatakan anak baru sembuh dari batuk pilek 3 hari lalu..."></textarea>
+        <div class="field-hint" style="margin-top:5px;">Catatan ini tercantum di laporan PDF dan tidak mempengaruhi skor skrining.</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="goBack2b()">&#8592; Kembali</button>
+      <button class="btn btn-primary" onclick="showResults()">Lihat hasil &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ── Step 3: Hasil ── -->
+  <div class="step" id="step-3">
+    <div class="page-header">
+      <div class="page-eyebrow">Hasil Skrining</div>
+      <h1 class="page-title">Ringkasan Perkembangan</h1>
+    </div>
+    <div class="result-hero" id="result-hero"></div>
+    <div id="rujukan-container"></div>
+    <div class="card">
+      <div class="card-title">Skor Per Domain</div>
+      <div id="domain-scores"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Rekomendasi Stimulasi</div>
+      <div id="stimulation-recs"></div>
+    </div>
+    <div id="catatan-hasil"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="goBack3()">&#8592; Kembali</button>
+      <button class="btn btn-orange" onclick="downloadPDF()">&#8595; Unduh Laporan PDF</button>
+      <button class="btn btn-primary" onclick="resetAll()">Skrining baru &#43;</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const QUESTIONS = {
+  "Personal Sosial": {
+    icon: "🤝", iconClass: "ps",
+    "6-9":  ["Anak menatap wajah orang yang mengajaknya bicara","Anak tersenyum spontan saat diajak berinteraksi","Anak mengenali wajah ibu / pengasuh utama"],
+    "9-12": ["Anak bermain ciluk-ba atau permainan sederhana","Anak memperlihatkan benda kepada orang lain","Anak melambaikan tangan saat perpisahan"],
+    "12-18":["Anak minum dari gelas tanpa tumpah","Anak meniru kegiatan orang dewasa (menyapu, dll)","Anak menggunakan sendok walaupun masih tumpah"],
+    "18-24":["Anak membantu pekerjaan ringan di rumah","Anak bermain bersama anak lain tanpa konflik lama","Anak menyebutkan nama teman / anggota keluarga"]
+  },
+  "Motorik Halus": {
+    icon: "✏️", iconClass: "mh",
+    "6-9":  ["Anak meraih benda kecil dengan seluruh tangan","Anak memindahkan benda dari tangan satu ke tangan lain","Anak memegang dua benda sekaligus"],
+    "9-12": ["Anak mengambil benda kecil dengan jari telunjuk dan ibu jari (pincer)","Anak memasukkan benda ke dalam wadah","Anak bertepuk tangan"],
+    "12-18":["Anak mencoret-coret kertas dengan crayon / pensil","Anak menyusun dua balok bertumpuk","Anak membalik halaman buku"],
+    "18-24":["Anak menyusun 4–6 balok bertumpuk","Anak membuat coretan berbentuk lingkaran kasar","Anak membuka kancing atau resleting sederhana"]
+  },
+  "Bahasa": {
+    icon: "💬", iconClass: "bl",
+    "6-9":  ["Anak menoleh ke arah suara yang dipanggil namanya","Anak mengoceh dengan berbagai suku kata (ba-ba, ma-ma)","Anak bereaksi terhadap nada bicara (marah / senang)"],
+    "9-12": ["Anak mengucapkan 'mama' atau 'papa' dengan tepat","Anak memahami kata 'tidak' atau 'sudah'","Anak menunjuk benda yang dikenal saat ditanya"],
+    "12-18":["Anak mengucapkan 3–6 kata yang dapat dipahami","Anak mengikuti perintah satu langkah ('ambil bola')","Anak menunjuk gambar binatang yang disebut"],
+    "18-24":["Anak merangkai 2 kata menjadi kalimat pendek","Anak menyebutkan nama bagian tubuh (telinga, mata, hidung)","Anak memahami perintah dua langkah"]
+  },
+  "Motorik Kasar": {
+    icon: "🏃", iconClass: "mk",
+    "6-9":  ["Anak dapat duduk sendiri tanpa bantuan minimal 1 menit","Anak menopang berat badan pada kedua kaki saat dipegang berdiri","Anak berguling dari terlentang ke tengkurap"],
+    "9-12": ["Anak berdiri berpegangan selama beberapa detik","Anak merangkak dengan perut terangkat","Anak berjalan berpegangan di sepanjang perabot"],
+    "12-18":["Anak berjalan sendiri tanpa berpegangan","Anak berjongkok lalu berdiri lagi tanpa jatuh","Anak menaiki tangga dengan bantuan"],
+    "18-24":["Anak berlari walaupun masih sering terjatuh","Anak menendang bola ke depan","Anak melempar bola ke atas dengan dua tangan"]
+  }
+};
+
+const STIMULATION = {
+  "Personal Sosial": {
+    ok:   ["Lanjutkan interaksi hangat setiap hari — peluk, senyum, dan kontak mata saat menyusui atau menyuapi.","Ajak anak bermain permainan giliran sederhana untuk memperkuat kemampuan sosialnya."],
+    warn: ["Tingkatkan waktu bermain tatap muka minimal 20 menit sehari tanpa gangguan gadget.","Ajak anak ke lingkungan sosial yang aman secara rutin.","Gunakan ekspresi wajah yang beragam saat berbicara dengan anak."]
+  },
+  "Motorik Halus": {
+    ok:   ["Sediakan mainan bertekstur berbeda untuk stimulasi raba.","Beri kesempatan anak memegang sendok dan cangkir sendiri saat makan."],
+    warn: ["Latih anak memindahkan biji-bijian besar dengan sendok (pengawasan ketat).","Sediakan kertas dan krayon, biarkan anak mencoret bebas setiap hari.","Mainkan permainan tumpuk balok atau masukkan benda ke lubang sederhana."]
+  },
+  "Bahasa": {
+    ok:   ["Teruskan membacakan buku bergambar setiap malam, minimal 10 menit.","Nyanyikan lagu anak-anak dan ajak anak menirukan suara binatang."],
+    warn: ["Batasi screen time — bicara langsung jauh lebih efektif untuk perkembangan bahasa.","Komentari setiap kegiatan anak dengan kalimat lengkap.","Baca buku bergambar bersama dan tunjuk gambar sambil menyebut namanya.","Dorong anak minta sesuatu dengan kata, bukan hanya isyarat tangan."]
+  },
+  "Motorik Kasar": {
+    ok:   ["Beri waktu bermain bebas di lantai yang aman setiap hari minimal 30 menit.","Ajak anak berjalan di taman atau halaman untuk stimulasi keseimbangan."],
+    warn: ["Kurangi waktu di bouncer / stroller — beri anak lebih banyak waktu di lantai.","Latih anak menaiki dan menuruni undakan rendah dengan pengawasan.","Ajak bermain kejar-kejaran ringan atau lempar-tangkap bola besar."]
+  }
+};
+
+const KONDISI_LABEL = {
+  kooperatif:"Kooperatif dan responsif",
+  rewel:"Sedikit rewel / kurang kooperatif",
+  sakit:"Sedang tidak sehat / demam",
+  mengantuk:"Mengantuk / kelelahan",
+  lainnya:"Lainnya"
+};
+
+const domains = Object.keys(QUESTIONS).filter(k => !["icon","iconClass"].includes(k));
+let childData = {}, answers = {}, currentDomainIdx = 0;
+
+window.addEventListener('load', () => {
+  document.getElementById('tgl-skrining').value = new Date().toISOString().slice(0,10);
+});
+
+function calcAgeDetail(a, b) {
+  const la = new Date(a), lb = new Date(b);
+  let y = lb.getFullYear()-la.getFullYear(), m = lb.getMonth()-la.getMonth(), d = lb.getDate()-la.getDate();
+  if (d < 0) { m--; d += new Date(lb.getFullYear(), lb.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  return {tahun:y, bulan:m, hari:d};
+}
+function calcMonths(a,b) { const r=calcAgeDetail(a,b); return r.tahun*12+r.bulan; }
+function formatUsia(a,b) {
+  const r=calcAgeDetail(a,b); let s='';
+  if(r.tahun>0) s+=r.tahun+' tahun ';
+  if(r.bulan>0) s+=r.bulan+' bulan ';
+  if(r.hari>0&&r.tahun===0) s+=r.hari+' hari';
+  return s.trim()||'0 hari';
+}
+function getGroup(m) {
+  if(m<6) return null;
+  if(m<=9) return "6-9"; if(m<=12) return "9-12";
+  if(m<=18) return "12-18"; if(m<=24) return "18-24"; return null;
+}
+
+function hitungUsia() {
+  const tl=document.getElementById('tgl-lahir').value;
+  const ts=document.getElementById('tgl-skrining').value;
+  const el=document.getElementById('age-display');
+  el.className='age-display';
+  if(!tl||!ts){ el.textContent='Isi tanggal lahir dan tanggal skrining'; return; }
+  if(new Date(ts)<new Date(tl)){ el.className='age-display error'; el.textContent='Tanggal skrining tidak boleh sebelum tanggal lahir'; return; }
+  el.className='age-display filled';
+  el.textContent=formatUsia(tl,ts);
+}
+
+function setProgress(pct) {
+  document.getElementById('progress').style.width = pct+'%';
+}
+
+function setStep(n) {
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step-'+n).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function goToScreening() {
+  const nama=document.getElementById('nama-anak').value.trim();
+  const tl=document.getElementById('tgl-lahir').value;
+  const jk=document.getElementById('jenis-kelamin').value;
+  const ts=document.getElementById('tgl-skrining').value;
+  if(!nama||!tl||!jk||!ts){ alert('Lengkapi semua data anak terlebih dahulu.'); return; }
+  if(new Date(ts)<new Date(tl)){ alert('Tanggal skrining tidak boleh sebelum tanggal lahir.'); return; }
+  const months=calcMonths(tl,ts), ag=getGroup(months);
+  if(!ag){ alert('Usia anak di luar rentang 6–24 bulan. Formulir ini khusus untuk usia 6–24 bulan.'); return; }
+  childData={
+    nama, tglLahir:tl, jk, tglSkrining:ts,
+    tester:document.getElementById('nama-tester').value.trim()||'-',
+    lokasi:document.getElementById('nama-lokasi').value.trim()||'Sekolah Rumah Dandelion',
+    ageGroup:ag, months, usiaLengkap:formatUsia(tl,ts)
+  };
+  answers={}; currentDomainIdx=0;
+  setStep(2); renderDomain();
+}
+
+function renderDomain() {
+  const d=domains[currentDomainIdx];
+  const qs=QUESTIONS[d][childData.ageGroup];
+  const info=QUESTIONS[d];
+  const total=domains.length+1;
+  setProgress(Math.round(((currentDomainIdx+1)/total)*100));
+
+  document.getElementById('domain-icon').textContent=info.icon;
+  document.getElementById('domain-icon').className='domain-icon '+info.iconClass;
+  document.getElementById('domain-name').textContent=d;
+  document.getElementById('domain-sub').textContent=`${childData.nama} · Usia ${childData.usiaLengkap} · Kelompok ${childData.ageGroup} bulan`;
+  document.getElementById('btn-next').textContent=currentDomainIdx<domains.length-1?'Domain berikutnya →':'Lanjut ke catatan →';
+
+  const c=document.getElementById('questions-container'); c.innerHTML='';
+  qs.forEach((q,i)=>{
+    const key=d+'_'+i, cur=answers[key]||'';
+    c.innerHTML+=`<div class="question-item${cur?'answered':''}" id="qi-${key}">
+      <div class="q-num">Pertanyaan ${i+1} dari ${qs.length}</div>
+      <div class="q-text">${q}</div>
+      <div class="radio-group">
+        <label class="radio-opt${cur==='Y'?' selected-Y':''}" onclick="selectAnswer('${key}','Y',this)">
+          <input type="radio" name="${key}" value="Y" ${cur==='Y'?'checked':''}/> Ya / Bisa
+        </label>
+        <label class="radio-opt${cur==='N'?' selected-N':''}" onclick="selectAnswer('${key}','N',this)">
+          <input type="radio" name="${key}" value="N" ${cur==='N'?'checked':''}/> Tidak / Belum
+        </label>
+        <label class="radio-opt${cur==='T'?' selected-T':''}" onclick="selectAnswer('${key}','T',this)">
+          <input type="radio" name="${key}" value="T" ${cur==='T'?'checked':''}/> Tidak tahu
+        </label>
+      </div>
+    </div>`;
+  });
+}
+
+function selectAnswer(key, val, el) {
+  answers[key]=val;
+  const container=el.closest('.question-item');
+  container.classList.add('answered');
+  container.querySelectorAll('.radio-opt').forEach(o=>{
+    o.classList.remove('selected-Y','selected-N','selected-T');
+  });
+  el.classList.add('selected-'+val);
+}
+
+function collectAnswers() {
+  const d=domains[currentDomainIdx];
+  const qs=QUESTIONS[d][childData.ageGroup];
+  qs.forEach((_,i)=>{
+    const k=d+'_'+i;
+    if(!answers[k]){
+      const s=document.querySelector(`input[name="${k}"]:checked`);
+      answers[k]=s?s.value:'';
+    }
+  });
+}
+
+function nextDomain() {
+  collectAnswers();
+  const d=domains[currentDomainIdx];
+  const qs=QUESTIONS[d][childData.ageGroup];
+  if(qs.some((_,i)=>!answers[d+'_'+i])){ alert('Harap jawab semua pertanyaan sebelum melanjutkan.'); return; }
+  if(currentDomainIdx<domains.length-1){ currentDomainIdx++; renderDomain(); }
+  else{ setProgress(90); setStep('2b'); }
+}
+
+function goBack() {
+  if(currentDomainIdx>0){ currentDomainIdx--; renderDomain(); }
+  else{ setProgress(0); setStep(1); }
+}
+function goBack2b() { currentDomainIdx=domains.length-1; setStep(2); renderDomain(); }
+function goBack3() { setStep('2b'); }
+
+function resetAll() {
+  childData={}; answers={}; currentDomainIdx=0;
+  document.getElementById('nama-anak').value='';
+  document.getElementById('tgl-lahir').value='';
+  document.getElementById('jenis-kelamin').value='';
+  document.getElementById('nama-tester').value='';
+  document.getElementById('nama-lokasi').value='';
+  document.getElementById('catatan-bebas').value='';
+  document.getElementById('kondisi-anak').value='kooperatif';
+  document.getElementById('tgl-skrining').value=new Date().toISOString().slice(0,10);
+  const el=document.getElementById('age-display');
+  el.className='age-display'; el.textContent='Isi tanggal lahir dan tanggal skrining';
+  setProgress(0); setStep(1);
+}
+
+function calcScore(d) {
+  const qs=QUESTIONS[d][childData.ageGroup]; let yes=0;
+  qs.forEach((_,i)=>{ if(answers[d+'_'+i]==='Y') yes++; });
+  return{yes, total:qs.length, pct:Math.round((yes/qs.length)*100)};
+}
+
+function showResults() {
+  childData.kondisi=document.getElementById('kondisi-anak').value;
+  childData.catatan=document.getElementById('catatan-bebas').value.trim();
+  setProgress(100); setStep(3);
+
+  let totalYes=0, totalQ=0;
+  const dr={};
+  domains.forEach(d=>{ const s=calcScore(d); dr[d]=s; totalYes+=s.yes; totalQ+=s.total; });
+  const pct=Math.round((totalYes/totalQ)*100);
+  const terlambat=domains.filter(d=>dr[d].pct<50);
+  const perluRujukan=terlambat.length>=2;
+
+  let statusKey, statusLabel, statusDesc;
+  if(pct>=75){ statusKey='normal'; statusLabel='Normal'; statusDesc='Perkembangan anak sesuai dengan usia.'; }
+  else if(pct>=50){ statusKey='suspect'; statusLabel='Suspect'; statusDesc='Ada beberapa aspek yang perlu perhatian lebih.'; }
+  else{ statusKey='delay'; statusLabel='Keterlambatan'; statusDesc='Ditemukan keterlambatan pada beberapa domain perkembangan.'; }
+
+  const tglF=new Date(childData.tglSkrining).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+  document.getElementById('result-hero').innerHTML=`
+    <div class="status-badge status-${statusKey}">
+      <span class="badge-dot badge-dot-${statusKey}"></span>${statusLabel}
+    </div>
+    <div class="result-name">${childData.nama}</div>
+    <div class="meta-grid">
+      <div class="meta-item"><strong>Usia</strong> ${childData.usiaLengkap}</div>
+      <div class="meta-item"><strong>Skrining</strong> ${tglF}</div>
+      <div class="meta-item"><strong>Skor</strong> ${totalYes}/${totalQ} (${pct}%)</div>
+      <div class="meta-item"><strong>Tester</strong> ${childData.tester}</div>
+      <div class="meta-item"><strong>Lokasi</strong> ${childData.lokasi}</div>
+    </div>
+    <div class="result-desc">${statusDesc}</div>`;
+
+  document.getElementById('rujukan-container').innerHTML=perluRujukan?`<div class="rujukan-box">
+    <div class="rujukan-title">Rekomendasi konsultasi ke ahli tumbuh kembang</div>
+    <div class="rujukan-body">Hasil skrining menunjukkan keterlambatan pada <strong>${terlambat.length} domain</strong>. Anak disarankan untuk segera dikonsultasikan kepada dokter spesialis anak atau ahli tumbuh kembang untuk evaluasi lebih lanjut. Orang tua perlu diberitahukan hasil ini secara langsung oleh tester dengan cara yang hangat dan tidak menghakimi.</div>
+    <div class="rujukan-chips">${terlambat.map(d=>`<span class="rujukan-chip">${d}</span>`).join('')}</div>
+  </div>`:'';
+
+  const sc=document.getElementById('domain-scores'); sc.innerHTML='';
+  domains.forEach(d=>{
+    const s=dr[d];
+    const cls=s.pct>=75?'score-ok':s.pct>=50?'score-warn':'score-bad';
+    const tag=s.pct<50?'<span class="score-tag">perlu perhatian</span>':'';
+    sc.innerHTML+=`<div class="domain-score-row">
+      <div class="domain-score-label">${d} ${tag}</div>
+      <div class="score-val ${cls}">${s.yes}/${s.total}</div>
+    </div>`;
+  });
+
+  const st=document.getElementById('stimulation-recs'); st.innerHTML='';
+  domains.forEach(d=>{
+    const s=dr[d], type=s.pct>=75?'ok':'warn';
+    st.innerHTML+=`<div class="stim-block"><div class="stim-domain">${d}</div>${STIMULATION[d][type].map(r=>`<div class="stim-item">${r}</div>`).join('')}</div>`;
+  });
+
+  const ch=document.getElementById('catatan-hasil');
+  if(childData.catatan||childData.kondisi!=='kooperatif'){
+    ch.innerHTML=`<div class="card"><div class="card-title">Catatan Tester</div>
+      <div class="catatan-box">
+        <div class="catatan-label">Kondisi anak saat skrining</div>
+        <div class="catatan-val" style="margin-bottom:${childData.catatan?'12px':'0'}">${KONDISI_LABEL[childData.kondisi]}</div>
+        ${childData.catatan?`<div class="catatan-label" style="margin-top:4px;">Observasi</div><div class="catatan-val">${childData.catatan}</div>`:''}
+      </div>
+    </div>`;
+  } else { ch.innerHTML=''; }
+}
+
+function downloadPDF() {
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const M=20, W=210, CW=W-M*2;
+  let y=M;
+  const LH=6;
+
+  function txt(t,sz,bold,rgb){
+    doc.setFontSize(sz||11); doc.setFont('helvetica',bold?'bold':'normal');
+    doc.setTextColor(rgb?rgb[0]:30, rgb?rgb[1]:30, rgb?rgb[2]:30);
+    doc.splitTextToSize(String(t),CW).forEach(l=>{
+      if(y>272){doc.addPage();y=M;} doc.text(l,M,y); y+=LH;
+    });
+  }
+  function gap(n){y+=(n||4);}
+  function hline(c){
+    doc.setDrawColor(c?c[0]:210,c?c[1]:210,c?c[2]:220);
+    doc.setLineWidth(0.3); doc.line(M,y,W-M,y); y+=5;
+  }
+
+  // Header
+  doc.setFillColor(255,255,255); doc.rect(0,0,W,38,'F');
+  doc.setDrawColor(74,69,128); doc.setLineWidth(0.8); doc.line(M,38,W-M,38);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(74,69,128);
+  doc.text('RUMAH',M,11);
+  doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(232,160,32);
+  doc.text('Dandelion',M,22);
+  doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(74,69,128);
+  doc.text('SEKOLAH',M,28);
+  doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(74,69,128);
+  doc.text('Laporan Skrining Tumbuh Kembang',W-M,14,{align:'right'});
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(100,100,120);
+  doc.text('Denver Developmental Screening Test (DDST)',W-M,21,{align:'right'});
+  doc.text('Berkembang Bersama',W-M,28,{align:'right'});
+  doc.setFontSize(8); doc.setTextColor(160,160,175);
+  doc.text('Jl. Intan No. 9, Cilandak, Jakarta Selatan  ·  IG: rumahdandelion.sch',W-M,35,{align:'right'});
+  y=48;
+
+  const tglSF=new Date(childData.tglSkrining).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  const tglLF=new Date(childData.tglLahir).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+  txt('Data Anak',12,true); gap(1);
+  txt(`Nama anak            : ${childData.nama}`,10);
+  txt(`Tanggal lahir        : ${tglLF}`,10);
+  txt(`Jenis kelamin        : ${childData.jk==='L'?'Laki-laki':'Perempuan'}`,10);
+  txt(`Tanggal skrining     : ${tglSF}`,10);
+  txt(`Usia saat skrining   : ${childData.usiaLengkap}`,10);
+  gap(2);
+  txt('Data Tester',12,true); gap(1);
+  txt(`Nama tester : ${childData.tester}`,10);
+  txt(`Sekolah     : ${childData.lokasi}`,10);
+  gap(4); hline();
+
+  let totalYes=0,totalQ=0; const dr={};
+  domains.forEach(d=>{const s=calcScore(d);dr[d]=s;totalYes+=s.yes;totalQ+=s.total;});
+  const pct=Math.round((totalYes/totalQ)*100);
+  const terlambat=domains.filter(d=>dr[d].pct<50);
+  const perluRujukan=terlambat.length>=2;
+  const status=pct>=75?'NORMAL':pct>=50?'SUSPECT':'KETERLAMBATAN';
+  const sColor=pct>=75?[46,125,94]:pct>=50?[184,110,10]:[185,28,28];
+
+  txt('Hasil Skrining',12,true); gap(1);
+  doc.setFont('helvetica','bold'); doc.setFontSize(15); doc.setTextColor(...sColor);
+  doc.text(status,M,y); y+=LH+2;
+  txt(`Skor total: ${totalYes} dari ${totalQ} pertanyaan (${pct}%)`,10);
+  gap(3);
+
+  txt('Skor Per Domain',12,true); gap(1);
+  domains.forEach(d=>{
+    const s=dr[d],c=s.pct>=75?[46,125,94]:s.pct>=50?[184,110,10]:[185,28,28];
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(44,43,40);
+    doc.text(d,M,y);
+    doc.setFont('helvetica','bold'); doc.setTextColor(...c);
+    doc.text(`${s.yes}/${s.total} (${s.pct}%)`,M+CW,y,{align:'right'});
+    y+=LH;
+  });
+  gap(4);
+
+  if(perluRujukan){
+    if(y>238){doc.addPage();y=M;}
+    doc.setFillColor(254,226,226); doc.roundedRect(M,y-3,CW,8+LH*3,3,3,'F');
+    txt('Rekomendasi Konsultasi ke Ahli Tumbuh Kembang',11,true,[185,28,28]); gap(1);
+    const rt=`Keterlambatan ditemukan pada ${terlambat.length} domain: ${terlambat.join(', ')}. Anak disarankan segera dikonsultasikan kepada dokter spesialis anak atau ahli tumbuh kembang untuk evaluasi lebih lanjut.`;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(153,27,27);
+    doc.splitTextToSize(rt,CW).forEach(l=>{if(y>272){doc.addPage();y=M;}doc.text(l,M,y);y+=LH;});
+    gap(4);
+  }
+
+  txt('Rekomendasi Stimulasi',12,true,[74,69,128]); gap(1);
+  domains.forEach(d=>{
+    txt(d,10,true,[44,43,40]);
+    const type=dr[d].pct>=75?'ok':'warn';
+    STIMULATION[d][type].forEach(r=>txt('• '+r,9,false,[80,79,74]));
+    gap(2);
+  });
+
+  if(childData.catatan||childData.kondisi!=='kooperatif'){
+    gap(2); hline();
+    txt('Catatan Tester',12,true); gap(1);
+    txt(`Kondisi anak: ${KONDISI_LABEL[childData.kondisi]}`,10);
+    if(childData.catatan){ gap(1); txt(childData.catatan,9,false,[100,99,95]); }
+    gap(3);
+  }
+
+  hline([220,218,212]);
+  txt('Catatan penting: Hasil skrining ini bukan diagnosis klinis. Jika terdapat kekhawatiran pada perkembangan anak, segera konsultasikan dengan dokter anak atau tenaga kesehatan terdekat.',9,false,[160,158,152]);
+
+  const pages=doc.internal.getNumberOfPages();
+  for(let i=1;i<=pages;i++){
+    doc.setPage(i);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(190,188,182);
+    doc.text(`Sekolah Rumah Dandelion  ·  Berkembang Bersama  ·  hal. ${i} / ${pages}`,W/2,291,{align:'center'});
+  }
+
+  doc.save(`Skrining_${childData.nama.replace(/\s+/g,'_')}_${childData.tglSkrining}.pdf`);
+}
+</script>
+</body>
+</html>
